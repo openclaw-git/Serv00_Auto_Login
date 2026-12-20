@@ -36,8 +36,11 @@ async function delayTime(ms) {
     let url = `https://panel${panelnum}.serv00.com/login/?next=/`;
 
     try {
-      // 修改网址为新的登录页面
-      await page.goto(url);
+      // 修改网址为新的登录页面（等待网络空闲，确保表单渲染完成）
+      await page.goto(url, { waitUntil: 'networkidle2', timeout: 60000 });
+
+      // 等待用户名输入框出现
+      await page.waitForSelector('#id_username', { timeout: 15000 });
 
       // 清空用户名输入框的原有值
       const usernameInput = await page.$('#id_username');
@@ -50,16 +53,15 @@ async function delayTime(ms) {
       await page.type('#id_username', username);
       await page.type('#id_password', password);
 
-      // 提交登录表单
-      const loginButton = await page.$('#submit');
-      if (loginButton) {
-        await loginButton.click();
-      } else {
-        throw new Error('无法找到登录按钮');
-      }
+      // 提交登录表单（serv00 新版页面按钮无 id，兼容多种写法）
+      const loginButton = await page.waitForSelector(
+        '#submit, button[type="submit"], input[type="submit"]',
+        { timeout: 15000 }
+      );
+      await loginButton.click();
 
-      // 等待登录成功（如果有跳转页面的话）
-      await page.waitForNavigation();
+      // 等待登录跳转（若页面无跳转事件则超时放行，交给下面的登录态判断）
+      await page.waitForNavigation({ timeout: 30000 }).catch(() => {});
 
       // 判断是否登录成功
       const isLoggedIn = await page.evaluate(() => {
