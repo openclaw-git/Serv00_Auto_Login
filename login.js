@@ -36,8 +36,9 @@ async function delayTime(ms) {
     let url = `https://panel${panelnum}.serv00.com/login/?next=/`;
 
     try {
-      // 修改网址为新的登录页面（等待网络空闲，确保表单渲染完成）
-      await page.goto(url, { waitUntil: 'networkidle2', timeout: 60000 });
+      // 修改网址为新的登录页面（serv00 页面有长连接，networkidle2 会永远等不到，
+      // 用 domcontentloaded + 下面的 waitForSelector 判就绪即可）
+      await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
 
       // 等待用户名输入框出现
       await page.waitForSelector('#id_username', { timeout: 15000 });
