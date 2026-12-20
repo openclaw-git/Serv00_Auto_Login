@@ -53,12 +53,26 @@ async function delayTime(ms) {
       await page.type('#id_username', username);
       await page.type('#id_password', password);
 
-      // 提交登录表单（serv00 新版页面按钮无 id，兼容多种写法）
-      const loginButton = await page.waitForSelector(
-        '#submit, button[type="submit"], input[type="submit"]',
-        { timeout: 15000 }
-      );
-      await loginButton.click();
+      // 提交登录表单：限定在真正的登录表单（data-login-form）内找按钮，
+      // 避开页面上语言切换/弹窗表单里的同名 submit 按钮（不可点击）
+      try {
+        const loginButton = await page.waitForSelector(
+          'form[data-login-form] button[type="submit"], form[data-login-form] input[type="submit"]',
+          { timeout: 15000 }
+        );
+        await loginButton.click();
+      } catch (e) {
+        // 兜底：直接在页面内提交登录表单
+        const submitted = await page.evaluate(() => {
+          const form = document.querySelector('form[data-login-form]') ||
+            (document.querySelector('#id_password') &&
+             document.querySelector('#id_password').closest('form'));
+          if (!form) return false;
+          form.submit();
+          return true;
+        });
+        if (!submitted) throw new Error('无法找到登录表单');
+      }
 
       // 等待登录跳转（若页面无跳转事件则超时放行，交给下面的登录态判断）
       await page.waitForNavigation({ timeout: 30000 }).catch(() => {});
