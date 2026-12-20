@@ -14,8 +14,21 @@ async function delayTime(ms) {
   const accountsJson = fs.readFileSync('accounts.json', 'utf-8');
   const accounts = JSON.parse(accountsJson);
 
+  const runStart = new Date();
+  const results = [];
+
   for (const account of accounts) {
     const { username, password, panelnum } = account;
+
+    // 单个账号的结果记录（绝不写入密码）
+    const result = {
+      username: username,
+      panelnum: panelnum,
+      status: 'error',
+      time_beijing: null,
+      time_utc: null,
+      error: null
+    };
 
     const browser = await puppeteer.launch({ headless: false });
     const page = await browser.newPage();
@@ -54,17 +67,29 @@ async function delayTime(ms) {
         return logoutButton !== null;
       });
 
+      // 获取当前的UTC时间和北京时间
+      const nowUtc = formatToISO(new Date());// UTC时间
+      const nowBeijing = formatToISO(new Date(new Date().getTime() + 8 * 60 * 60 * 1000)); // 北京时间东8区，用算术来搞
+
       if (isLoggedIn) {
-        // 获取当前的UTC时间和北京时间
-        const nowUtc = formatToISO(new Date());// UTC时间
-        const nowBeijing = formatToISO(new Date(new Date().getTime() + 8 * 60 * 60 * 1000)); // 北京时间东8区，用算术来搞
+        result.status = 'success';
+        result.time_beijing = nowBeijing;
+        result.time_utc = nowUtc;
         console.log(`账号 ${username} 于北京时间 ${nowBeijing}（UTC时间 ${nowUtc}）登录成功！`);
       } else {
+        result.status = 'failed';
+        result.time_beijing = nowBeijing;
+        result.time_utc = nowUtc;
+        result.error = '登录失败，请检查账号和密码是否正确';
         console.error(`账号 ${username} 登录失败，请检查账号和密码是否正确。`);
       }
     } catch (error) {
+      result.status = 'error';
+      result.error = String((error && error.message) || error);
       console.error(`账号 ${username} 登录时出现错误: ${error}`);
     } finally {
+      results.push(result);
+
       // 关闭页面和浏览器
       await page.close();
       await browser.close();
@@ -75,10 +100,17 @@ async function delayTime(ms) {
     }
   }
 
-  console.log('所有账号登录完成！');
-})();
+  // 汇总结果并写入 JSON 文件（供 workflow 推送到 data/ 目录）
+  const summary = {
+    run_beijing: formatToISO(new Date(runStart.getTime() + 8 * 60 * 60 * 1000)),
+    run_utc: formatToISO(runStart),
+    total: results.length,
+    success: results.filter(r => r.status === 'success').length,
+    failed: results.filter(r => r.status === 'failed').length,
+    error: results.filter(r => r.status === 'error').length,
+    accounts: results
+  };
+  fs.writeFileSync('login_result.json', JSON.stringify(summary, null, 2));
 
-// 自定义延时函数
-function delayTime(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
+  console.log('所有账号登录完成！结果已写入 login_result.json');
+})();

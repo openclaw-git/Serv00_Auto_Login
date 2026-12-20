@@ -4,7 +4,11 @@ on:
   workflow_dispatch:
 
   schedule:
-    - cron: '41 9 */7 * *'
+    # UTC 00:15 = 北京时间 08:15，每日一次
+    - cron: '15 0 * * *'
+
+permissions:
+  contents: write
 
 env:
   ACCOUNTS_JSON: ${{ secrets.ACCOUNTS_JSON }}
@@ -16,6 +20,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v3
@@ -35,3 +41,21 @@ jobs:
         run: |
           set -e
           xvfb-run --server-args="-screen 0 1280x1024x24" node login.js
+
+      - name: Commit login result to data/
+        run: |
+          set -e
+          BEIJING_DATE=$(TZ='Asia/Shanghai' date +%F)
+          mkdir -p data
+          cp login_result.json "data/login_result_${BEIJING_DATE}.json"
+          cp login_result.json data/latest.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "结果无变化，跳过提交"
+          else
+            git commit -m "login result ${BEIJING_DATE}"
+            git pull --rebase origin main
+            git push
+          fi
