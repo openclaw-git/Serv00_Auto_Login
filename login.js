@@ -78,11 +78,23 @@ async function delayTime(ms) {
       // 等待登录跳转（若页面无跳转事件则超时放行，交给下面的登录态判断）
       await page.waitForNavigation({ timeout: 30000 }).catch(() => {});
 
-      // 判断是否登录成功
-      const isLoggedIn = await page.evaluate(() => {
-        const logoutButton = document.querySelector('a[href="/logout/"]');
-        return logoutButton !== null;
-      });
+      // 判断是否登录成功（兼容新版 DevilWEB 面板：无 /logout/ 链接，
+      // 登录后跳到 /next/，标题 Dashboard，正文含用户名）
+      const checkLoggedIn = () => page.evaluate((user) => {
+        const oldLogout = document.querySelector('a[href="/logout/"]');
+        const notOnLoginPage = !location.pathname.startsWith('/login');
+        const isDashboard = /Dashboard/i.test(document.title) ||
+          /Dashboard/i.test(document.body.innerText);
+        const userVisible = document.body.innerText.includes(user);
+        return oldLogout !== null || (notOnLoginPage && isDashboard && userVisible);
+      }, username);
+
+      let isLoggedIn = await checkLoggedIn();
+      if (!isLoggedIn) {
+        // 页面可能有二次渲染，最多再等 15 秒
+        await new Promise(resolve => setTimeout(resolve, 3000));
+        isLoggedIn = await checkLoggedIn();
+      }
 
       // 获取当前的UTC时间和北京时间
       const nowUtc = formatToISO(new Date());// UTC时间
