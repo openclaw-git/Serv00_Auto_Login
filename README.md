@@ -1,4 +1,7 @@
 # Serv00 - 控制面板自动登录脚本
+
+> 当前版本：**v1.0.0**（2026-12-21）｜[更新日志](CHANGELOG.md)｜[修复记录](docs/修复记录_2026-12-21.md)
+
 ## 使用方法
 　　在 GitHub 仓库中，进入右上角`Settings`，在侧边栏找到`Secrets and variables`，点击展开选择`Actions`，点击`New repository secret`，然后创建一个名为`ACCOUNTS_JSON`的`Secret`，将 JSON 格式的账号密码字符串作为它的值，如下格式：  
 ```
