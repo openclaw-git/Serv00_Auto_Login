@@ -1,0 +1,18 @@
+{
+  "run_beijing": "2026-12-23 13:56:14.554",
+  "run_utc": "2026-12-23 05:56:14.554",
+  "total": 1,
+  "success": 1,
+  "failed": 0,
+  "error": 0,
+  "accounts": [
+    {
+      "username": "freezy2000",
+      "panelnum": "5",
+      "status": "success",
+      "time_beijing": "2026-12-23 13:56:21.939",
+      "time_utc": "2026-12-23 05:56:21.939",
+      "error": null
+    }
+  ]
+}
