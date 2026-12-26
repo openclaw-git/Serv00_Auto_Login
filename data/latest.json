@@ -1,18 +1,18 @@
 {
-  "run_beijing": "2026-12-25 13:55:26.618",
-  "run_utc": "2026-12-25 05:55:26.618",
+  "run_beijing": "2026-12-26 13:48:23.088",
+  "run_utc": "2026-12-26 05:48:23.088",
   "total": 1,
-  "success": 0,
+  "success": 1,
   "failed": 0,
-  "error": 1,
+  "error": 0,
   "accounts": [
     {
       "username": "freezy2000",
       "panelnum": "5",
-      "status": "error",
-      "time_beijing": null,
-      "time_utc": null,
-      "error": "Navigation timeout of 60000 ms exceeded"
+      "status": "success",
+      "time_beijing": "2026-12-26 13:48:29.753",
+      "time_utc": "2026-12-26 05:48:29.752",
+      "error": null
     }
   ]
 }
