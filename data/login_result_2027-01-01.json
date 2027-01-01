@@ -1,0 +1,18 @@
+{
+  "run_beijing": "2027-01-01 14:47:08.849",
+  "run_utc": "2027-01-01 06:47:08.849",
+  "total": 1,
+  "success": 1,
+  "failed": 0,
+  "error": 0,
+  "accounts": [
+    {
+      "username": "freezy2000",
+      "panelnum": "5",
+      "status": "success",
+      "time_beijing": "2027-01-01 14:47:17.829",
+      "time_utc": "2027-01-01 06:47:17.829",
+      "error": null
+    }
+  ]
+}
